@@ -2,6 +2,12 @@
 
 All notable changes to Recorder for Google Meet™ are listed here. Versions follow the extension's `manifest.json`. Download any version from [Releases](https://github.com/supportefy-dev/meet-recorder/releases).
 
+## [4.5.2] - 2026-11-26
+
+### Changed
+
+- The extension's short description now says video recording is part of Recorder Pro, matching the store listing. No change to how the extension works.
+
 ## [4.5.1] - 2026-11-18
 
 ### Fixed
