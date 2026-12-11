@@ -22,7 +22,7 @@ Recorder for Google Meet™ captures audio from the Google Meet tab you choose a
 
 Open a Google Meet tab, select **Start recording**, and select **Stop and save** when finished. Chrome downloads the file automatically. Chrome 116 or newer is required.
 
-Recorder Pro is an optional one-time $4.99 purchase (PayPal), sold by Supportefy LLC through PayPal, not by Google. Early bird: the first 100 people who claim get a free Pro key by email; keys never expire. Email bash@supportefy.com to claim your key.
+Recorder Pro is an optional one-time $4.99 purchase (PayPal), sold by Supportefy LLC through PayPal, not by Google.
 
 Only record meetings when participants have consented and when your workplace rules and local law allow it.
 
