@@ -4,29 +4,45 @@ Draft copy for owner review. Confirm the submitted build and screenshots match t
 
 ## Name
 
-Recorder for Google Meet™
+Recorder for Google Meet™: Record Meet Audio & Video (MP3, MP4)
+
+The name and short description come from `manifest.json` (`name`, `description`), so they change only with a new package. The toolbar title and popup keep the short name "Recorder for Google Meet™".
 
 ## Short description
 
-Record Google Meet tab audio as MP3 locally, free up to 40 minutes, with Pro adding video, unlimited length, and more.
+Record Google Meet™ audio to MP3 on your computer, free up to 40 min, mic optional. Pro adds video (MP4), unlimited length and WAV.
 
 ## Detailed description
 
-Recorder for Google Meet™ captures audio from the Google Meet tab you choose and saves the finished file to your computer through Chrome Downloads. You can record the meeting audio alone or add your microphone when you want your voice in the file.
+Plain text for the dashboard field (the store shows no Markdown).
 
-- **Audio mode, free:** compact 64 kbps MP3, up to 40 minutes per recording (saved automatically at the cap).
-- **Optional recording mic, free:** enable it independently of Google Meet's own mute button; it stays on for the recording.
-- **Live levels:** check Meet, microphone, and final recording signals while recording.
-- **Local processing:** no account, cloud upload, telemetry, or developer-operated recording server.
-- **Pro adds:** video (WEBM or MP4), unlimited recording length, muting or switching the recording mic mid-recording, higher audio quality and WAV, separate Meet-only/mic-only files, pause and resume, a custom file name template and Downloads subfolder, and a keyboard shortcut.
+```
+Record any Google Meet™ call from your browser: the meeting audio as an MP3, or with Pro the video as MP4 or WEBM. Everything is processed on your computer and saved straight to your Downloads folder. No account, no cloud upload, no bot joining your meeting.
 
-Open a Google Meet tab, select **Start recording**, and select **Stop and save** when finished. Chrome downloads the file automatically. Chrome 116 or newer is required.
+HOW IT WORKS
+Open your Google Meet tab, click the Recorder icon, choose Audio or Video, and click Start recording. Click Stop and save when you are done, and Chrome downloads the file.
 
-Recorder Pro is an optional one-time $4.99 purchase (PayPal), sold by Supportefy LLC through PayPal, not by Google.
+FREE
+- Record Meet audio as a 64 kbps MP3, up to 40 minutes per recording (saved automatically at the limit, with warnings at 35 and 39 minutes).
+- Add your microphone when you want your own voice in the file, without touching Meet's mute button.
+- Live level meters for Meet, your mic and the final recording, so you know it is hearing sound.
 
-Only record meetings when participants have consented and when your workplace rules and local law allow it.
+RECORDER PRO (one-time $4.99)
+- Video recording of the Meet tab as MP4 or WEBM, with the meeting and mic audio mixed in.
+- Unlimited recording length.
+- MP3 at 128 or 192 kbps, or lossless WAV.
+- Mute or switch the recording mic mid-recording.
+- Separate Meet-only and mic-only files next to the main recording.
+- Pause and resume, a custom file name template, a Downloads subfolder, and a keyboard shortcut (Alt+Shift+R).
+Recorder Pro is sold by Supportefy LLC through PayPal, not by Google. The license key is checked offline on your computer.
 
+PRIVATE BY DESIGN
+No account, no analytics and no server of ours. Recordings never leave your computer.
+
+Chrome 116 or newer is required.
+Only record meetings when everyone has agreed and when your workplace rules and local law allow it.
 Google Meet is a trademark of Google LLC. Not affiliated with or endorsed by Google.
+```
 
 ## Support and privacy URLs
 

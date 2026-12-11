@@ -7,6 +7,7 @@ All notable changes to Recorder for Google Meet™ are listed here. Versions fol
 ### Changed
 
 - The early bird offer is closed, so the Settings page no longer offers free Pro keys by email. Keys already claimed keep working and never expire. Pro stays a one-time $4.99 purchase.
+- The store name is now **Recorder for Google Meet™: Record Meet Audio & Video (MP3, MP4)**, with a summary and listing copy that say what it records and what Pro adds. The toolbar and popup keep the short name.
 
 ## [4.5.2] - 2026-11-26
 
