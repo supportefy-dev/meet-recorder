@@ -1,3 +1,9 @@
+// lamejs goes silent within half a second when it resamples 44.1 kHz input to 24 kHz for the
+// free tier's 64 kbps MP3, so Chrome on a 44.1 kHz output device saved near-empty files. Running
+// the graph at a fixed 48 kHz (Chrome resamples the tab and mic streams) keeps every quality clean.
+// See tests/mp3-sample-rate.test.js.
+const RECORDING_SAMPLE_RATE = 48000;
+
 const state = {
   recorder: null,
   tabStream: null,
@@ -220,7 +226,7 @@ async function startRecording({ streamId, mode, title }) {
   });
   if (!state.tabStream.getAudioTracks().length) throw new Error('Chrome returned no tab-audio track.');
 
-  state.audioContext = new AudioContext();
+  state.audioContext = new AudioContext({ sampleRate: RECORDING_SAMPLE_RATE });
   await state.audioContext.resume();
   const tabSource = state.audioContext.createMediaStreamSource(state.tabStream);
   const recordingDestination = state.audioContext.createMediaStreamDestination();
@@ -483,5 +489,5 @@ chrome.runtime.sendMessage({ type: 'OFFSCREEN_READY' }).catch(() => {});
 // gate on pauseRecording/resumeRecording can be covered by a node test without a real
 // AudioContext or MediaRecorder.
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { startRecording, stopRecording, pauseRecording, resumeRecording, enableMicrophone, switchMicrophone, setMicrophoneMuted };
+  module.exports = { RECORDING_SAMPLE_RATE, startRecording, stopRecording, pauseRecording, resumeRecording, enableMicrophone, switchMicrophone, setMicrophoneMuted };
 }
