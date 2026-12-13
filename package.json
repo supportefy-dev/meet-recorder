@@ -4,6 +4,7 @@
   "version": "4.5.3",
   "description": "Record Google Meet tab audio as MP3 locally, free up to 40 minutes, with Pro adding video, unlimited length, and more.",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "e2e": "node tools/e2e/record-smoke.js"
   }
 }

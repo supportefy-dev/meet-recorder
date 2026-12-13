@@ -2,6 +2,12 @@
 
 All notable changes to Recorder for Google Meet™ are listed here. Versions follow the extension's `manifest.json`. Download any version from [Releases](https://github.com/supportefy-dev/meet-recorder/releases).
 
+## [Unreleased]
+
+### Fixed
+
+- Free MP3 recordings (64 kbps) went silent after the first half second on computers whose audio output runs at 44.1 kHz. The recorder now always processes audio at 48 kHz, so every MP3 and WAV quality keeps the full recording on any audio device.
+
 ## [4.5.3] - 2026-12-03
 
 ### Changed

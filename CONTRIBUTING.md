@@ -31,6 +31,18 @@ For capture changes, manually verify:
 5. Signal meters and session state after reopening the popup.
 6. Stop, download, and a second recording in the same Meet tab.
 
+### Automated end-to-end check (Linux, CI, cloud)
+
+`npm run e2e` loads the unpacked extension in Playwright's Chromium, records a local fake Meet tab playing a tone, and checks the downloaded MP3 is audible from start to end. Tab capture returns silence in headless Chromium, so it needs a virtual display and a sound server:
+
+```bash
+pulseaudio --daemonize=yes --exit-idle-time=-1
+pactl load-module module-null-sink sink_name=fake rate=44100
+xvfb-run -a npm run e2e
+```
+
+Try `rate=48000` as well: the device's sample rate changes how audio flows through the encoder.
+
 ## Pull requests
 
 - Use a short imperative title.
