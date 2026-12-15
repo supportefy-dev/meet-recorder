@@ -25,6 +25,7 @@ function loadOffscreen() {
   global.MeetRecorderSettings = require('../lib/settings.js');
   global.MeetRecorderWav = require('../lib/wav.js');
   global.MeetRecorderLimits = require('../lib/limits.js');
+  global.MeetRecorderSubscription = require('../lib/subscription.js');
   global.MeetRecorderLicense = { createLicenseChecker: () => ({ current: async () => ({ pro: false }) }) };
   global.chrome = { runtime: { sendMessage: async () => ({ ok: true }), onMessage: { addListener: () => {} } } };
   delete require.cache[require.resolve('../offscreen.js')];

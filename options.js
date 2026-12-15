@@ -1,6 +1,7 @@
 const config = MeetRecorderConfig;
 const license = MeetRecorderLicense;
 const settingsLib = MeetRecorderSettings;
+const subscription = MeetRecorderSubscription;
 
 const form = {
   videoFormat: document.querySelectorAll('input[name="videoFormat"]'),
@@ -33,6 +34,8 @@ const removeLicenseButton = document.querySelector('#removeLicenseButton');
 const sampleNow = new Date();
 let saveTimer = null;
 let licensedNow = false;
+let keyStatus = { pro: false };
+let subscriptionStatus = null;
 
 function currency(amount) {
   return new Intl.NumberFormat('en-US', { style: 'currency', currency: config.currency }).format(amount);
@@ -101,7 +104,8 @@ function updatePreview() {
 function scheduleSave() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(async () => {
-    await settingsLib.save(currentFormValues());
+    // Merge with what is stored so settings this form does not show (the AI notes ones) survive.
+    await settingsLib.save({ ...(await settingsLib.load()), ...currentFormValues() });
     saveStatus.textContent = 'Saved';
     saveStatus.classList.add('on');
     clearTimeout(scheduleSave.hide);
@@ -118,13 +122,15 @@ function renderForm(values) {
   updatePreview();
 }
 
+// status is the offline key's; the Pro gates also open for an active AI notes subscription.
 function renderLicenseState(status) {
-  licensedNow = Boolean(status.pro);
+  keyStatus = status;
+  licensedNow = subscription.pro(status, subscriptionStatus, Date.now());
   proLoading.hidden = true;
-  proUnlicensed.hidden = licensedNow;
+  proUnlicensed.hidden = Boolean(status.pro);
   document.body.classList.toggle('free', !licensedNow);
-  proLicensed.hidden = !licensedNow;
-  if (licensedNow) licensedEmail.textContent = status.email || 'you';
+  proLicensed.hidden = !status.pro;
+  if (status.pro) licensedEmail.textContent = status.email || 'you';
   applyLicenseGate();
 }
 
@@ -146,6 +152,7 @@ async function init() {
   applyLicenseGate();
 
   renderForm(await settingsLib.load());
+  subscriptionStatus = await subscription.load();
   renderLicenseState(await license.current());
 
   if (location.hash === '#pro') jumpToProSection();
@@ -186,5 +193,9 @@ removeLicenseButton.addEventListener('click', async () => {
 });
 
 license.onLicenseChange(status => renderLicenseState(status));
+subscription.onChange(status => {
+  subscriptionStatus = status;
+  renderLicenseState(keyStatus);
+});
 
 init();

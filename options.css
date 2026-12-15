@@ -69,3 +69,47 @@ html { overflow: auto; }
 @media (max-width: 460px) {
   .activate-form, .pro-benefits { grid-template-columns: 1fr; }
 }
+
+/* AI notes card */
+.free #ai { order: -1; }
+.ai-card { position: relative; overflow: hidden; }
+.ai-card::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg, #ffb020, #ff6b4a, #7c5cff); }
+.ai-head { display: flex; align-items: center; gap: 8px; }
+.ai-head h2 { margin: 0; font-size: 22px; letter-spacing: -.02em; }
+.ai-tag { padding: 2px 8px; border-radius: 999px; background: var(--brand); color: #2b1d00; font-size: 10.5px; font-weight: 800; }
+.ai-sub { margin: 6px 0 0; color: var(--muted); font-size: 13.5px; }
+.ai-small { display: block; margin: 8px 0 0; color: var(--muted); font-size: 12.5px; }
+.ai-note { margin: 12px 0 0; padding: 10px 12px; border-radius: var(--r-md); background: var(--info-soft); color: var(--info); font-size: 13px; animation: rise .35s var(--ease) both; }
+.ai-plans { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.ai-plan { padding: 14px; border: 1.5px solid var(--line-strong); border-radius: var(--r-md); background: var(--surface); text-align: left; transition: border-color .25s var(--ease), transform .25s var(--ease); }
+.ai-plan:hover { transform: translateY(-1px); }
+.ai-plan[aria-checked="true"] { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink) inset; }
+.ai-plan b { display: block; font-size: 24px; letter-spacing: -.02em; }
+.ai-plan small { color: var(--muted); font-size: 12.5px; }
+.ai-plan em { display: inline-block; margin-top: 6px; padding: 2px 8px; border-radius: 999px; background: var(--live-soft); color: var(--live); font-size: 11px; font-style: normal; font-weight: 650; }
+.ai-features { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 13.5px; }
+.ai-features li::before { content: "✓  "; color: var(--live); font-weight: 700; }
+.ai-cta { width: 100%; min-height: 50px; margin-top: 16px; font-size: 15px; }
+.ai-wait { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px 14px; border-radius: var(--r-md); background: var(--info-soft); color: var(--info); font-size: 13.5px; animation: rise .35s var(--ease) both; }
+.ai-wait .btn { margin-left: auto; }
+.ai-orb { width: 26px; height: 26px; flex: none; border-radius: 50%; background: conic-gradient(#ffb020, #ff6b4a, #7c5cff, #ffb020); animation: spin 1.4s linear infinite; -webkit-mask: radial-gradient(circle, transparent 7px, #000 8px); mask: radial-gradient(circle, transparent 7px, #000 8px); }
+.ai-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: 12px; }
+.link { min-height: 32px; padding: 0; border: 0; background: none; color: var(--ink-2); font-size: 13px; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+.ai-row { display: flex; gap: 8px; margin-top: 10px; }
+.ai-row input { flex: 1; min-height: 44px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: var(--r-md); background: var(--surface); font: 500 15px/1 var(--mono); }
+.ai-usage { margin-top: 14px; }
+.ai-usage > div { display: flex; justify-content: space-between; font-size: 13.5px; }
+.ai-usage i { display: block; height: 10px; margin-top: 6px; overflow: hidden; border-radius: 999px; background: var(--surface-3); }
+.ai-usage i b { display: block; height: 100%; border-radius: inherit; background: var(--live); transition: width .9s var(--ease); }
+.ai-usage.full i b { background: var(--warn); }
+.ai-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.ai-card .banner { margin-top: 12px; }
+.ai-always { display: grid; gap: 16px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.ai-switch { display: flex; align-items: flex-start; gap: 12px; }
+.ai-switch b { display: block; font-size: 14px; }
+.ai-switch small { color: var(--muted); font-size: 12.5px; }
+.ai-label { font-size: 14px; }
+.ai-lang { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 6px; padding: 4px; border-radius: var(--r-md); background: var(--surface-2); }
+.ai-lang button { min-height: 36px; border: 0; border-radius: 9px; background: transparent; font-size: 13px; font-weight: 650; }
+.ai-lang button[aria-checked="true"] { background: var(--surface); box-shadow: var(--shadow-1); }
+@media (max-width: 460px) { .ai-features { grid-template-columns: 1fr; } }

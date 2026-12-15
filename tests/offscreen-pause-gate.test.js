@@ -14,6 +14,7 @@ function loadOffscreen({ licensed }) {
   global.MeetRecorderSettings = require('../lib/settings.js');
   global.MeetRecorderWav = require('../lib/wav.js');
   global.MeetRecorderLimits = require('../lib/limits.js');
+  global.MeetRecorderSubscription = require('../lib/subscription.js');
   // Signature verification is covered in license.test.js; this test is only about the gate.
   global.MeetRecorderLicense = { createLicenseChecker: () => ({ current: async () => ({ pro: licensed }) }) };
   global.chrome = { runtime: { sendMessage: async () => ({ ok: true }), onMessage: { addListener: () => {} } } };

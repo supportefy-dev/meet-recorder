@@ -204,6 +204,7 @@ function render(state = latest) {
     ui.savedName.textContent = fmt.baseName(info.filename);
     ui.savedMeta.textContent = [fmt.clock(info.durationMs / 1000), fmt.bytes(info.bytes), info.fileCount > 1 ? `${info.fileCount} files` : ''].filter(Boolean).join(' · ');
     ui.savedMicHint.hidden = Boolean(info.micUsed);
+    renderAIButton();
   }
 
   const setupView = ['idle', 'notmeet', 'error', 'arming'].includes(view);
@@ -320,7 +321,8 @@ async function loadMicrophones() {
 }
 
 async function loadLicense() {
-  licensed = Boolean((await MeetRecorderLicense.current()).pro);
+  const [licenseStatus, subscriptionStatus] = await Promise.all([MeetRecorderLicense.current(), MeetRecorderSubscription.load()]);
+  licensed = MeetRecorderSubscription.pro(licenseStatus, subscriptionStatus, Date.now());
   render();
 }
 
@@ -480,6 +482,7 @@ document.querySelectorAll('[data-close]').forEach(button => button.addEventListe
 document.addEventListener('keydown', event => { if (event.key === 'Escape') closeSheet(); });
 
 chrome.storage.onChanged.addListener(changes => {
+  if (changes[config.ai.subscriptionStorageKey] || changes[config.ai.trialStorageKey]) loadAIAccess();
   if (changes.recorderState) {
     pushLevel(changes.recorderState.newValue?.outputLevel);
     render(changes.recorderState.newValue);
@@ -488,9 +491,60 @@ chrome.storage.onChanged.addListener(changes => {
   if (changes.micAtStart) { micAtStart = Boolean(changes.micAtStart.newValue); render(); }
 });
 MeetRecorderLicense.onLicenseChange(() => loadLicense().then(loadShortcut));
+MeetRecorderSubscription.onChange(() => loadLicense().then(loadShortcut));
 navigator.mediaDevices.addEventListener('devicechange', loadMicrophones);
 
+/* ---------- AI notes button on the saved card ---------- */
+const aiClient = MeetRecorderAIApi.client();
+const aiButton = $('#aiButton');
+const aiLabel = $('#aiLabel');
+const aiSub = $('#aiSub');
+let aiAccess = { active: false, trialUsed: true, status: null };
+
+async function loadAIAccess() {
+  const keys = [config.ai.subscriptionStorageKey, config.ai.trialStorageKey];
+  const stored = await chrome.storage.local.get(keys);
+  const status = MeetRecorderSubscription.statusOf(stored[config.ai.subscriptionStorageKey]);
+  aiAccess = { active: MeetRecorderSubscription.isActive(status, Date.now()), trialUsed: Boolean(stored[config.ai.trialStorageKey]), status };
+  render();
+}
+
+function hoursLabel(minutes) {
+  return String(Math.round(minutes / 6) / 10);
+}
+
+function renderAIButton() {
+  const show = aiClient.available() && Boolean(latest.recordingId);
+  aiButton.hidden = !show;
+  aiSub.hidden = !show;
+  if (!show) return;
+  const minutes = Math.ceil((latest.lastSave?.durationMs || 0) / 60000);
+  if (aiAccess.active) {
+    const cap = aiAccess.status.minutesCap || config.ai.monthlyMinutes;
+    const left = Math.max(0, cap - (aiAccess.status.minutesUsed || 0));
+    aiButton.className = 'ai-btn';
+    aiLabel.textContent = 'AI notes';
+    aiSub.textContent = `${minutes} min · ${hoursLabel(left)} of ${hoursLabel(cap)} h left this month`;
+  } else if (!aiAccess.trialUsed) {
+    aiButton.className = 'ai-btn trial';
+    aiLabel.textContent = 'Try AI notes free';
+    aiSub.textContent = `First ${config.ai.trialMinutes} min · notes and transcript`;
+  } else {
+    aiButton.className = 'ai-btn get';
+    aiLabel.textContent = 'Get AI notes';
+    aiSub.textContent = `$${config.ai.prices.monthly} a month · every Pro feature included`;
+  }
+}
+
+aiButton.addEventListener('click', () => {
+  const url = aiAccess.active || !aiAccess.trialUsed
+    ? `notes.html?id=${encodeURIComponent(latest.recordingId)}&start=1`
+    : 'options.html#ai';
+  chrome.tabs.create({ url: chrome.runtime.getURL(url) });
+});
+
 async function init() {
+  chrome.runtime.sendMessage({ type: 'AI_CLEANUP' }).catch(() => {});
   ui.proPrice.textContent = new Intl.NumberFormat('en-US', { style: 'currency', currency: config.currency }).format(config.price);
   const saved = await chrome.storage.local.get(['recorderState', 'micAtStart', 'micPermissionGranted', 'selectedMicId']);
   micAtStart = Boolean(saved.micAtStart);
@@ -499,6 +553,7 @@ async function init() {
   render(saved.recorderState || {});
   await Promise.all([detectMeetTab(), loadLicense(), loadMicrophones()]);
   await loadShortcut();
+  await loadAIAccess();
   requestAnimationFrame(drawWave);
 }
 

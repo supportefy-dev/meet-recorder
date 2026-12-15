@@ -54,3 +54,25 @@ test('leftover Pro settings in storage plus no license gives exactly the free de
   assert.equal(result.separateTracks, false);
   assert.equal(result.subfolder, '');
 });
+
+test('the AI notes settings default to captions off and automatic language', () => {
+  assert.equal(settings.DEFAULTS.aiCaptions, false);
+  assert.equal(settings.DEFAULTS.aiNotesLanguage, 'auto');
+});
+
+test('normalize keeps a valid AI notes language and rejects an unknown one', () => {
+  assert.equal(settings.normalize({ aiNotesLanguage: 'ar' }).aiNotesLanguage, 'ar');
+  assert.equal(settings.normalize({ aiNotesLanguage: 'en' }).aiNotesLanguage, 'en');
+  assert.equal(settings.normalize({ aiNotesLanguage: 'fr' }).aiNotesLanguage, 'auto');
+  assert.equal(settings.normalize({ aiCaptions: 'yes' }).aiCaptions, true);
+});
+
+test('effective keeps the AI notes settings as saved, licensed or not', () => {
+  const saved = { aiCaptions: true, aiNotesLanguage: 'ar', audioQuality: 'wav' };
+  for (const licensed of [false, true]) {
+    const result = settings.effective(saved, licensed);
+    assert.equal(result.aiCaptions, true);
+    assert.equal(result.aiNotesLanguage, 'ar');
+  }
+  assert.equal(settings.effective(saved, false).audioQuality, 'mp3-64');
+});

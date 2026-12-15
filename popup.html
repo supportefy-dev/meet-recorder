@@ -40,6 +40,9 @@
         <div class="saved-text"><b id="savedTitle">Saved to Downloads</b><small id="savedName"></small><small id="savedMeta" class="tnum"></small></div>
       </div>
       <p id="savedMicHint" class="saved-hint" hidden>Your mic was off, so your own voice is not in this file.</p>
+      <button type="button" id="aiButton" class="ai-btn" hidden>
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="s1" d="M11 2l1.9 5.6L18.5 9.5l-5.6 1.9L11 17l-1.9-5.6L3.5 9.5l5.6-1.9z"/><path class="s2" d="M19 13l.9 2.6 2.6.9-2.6.9L19 20l-.9-2.6-2.6-.9 2.6-.9z"/></svg><span id="aiLabel">AI notes</span></button>
+      <p id="aiSub" class="ai-sub" hidden></p>
       <div class="saved-actions">
         <button type="button" id="showFileButton" class="btn">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>Show in folder</button>
@@ -129,8 +132,10 @@
   </main>
   <script src="lib/config.js"></script>
   <script src="lib/license.js"></script>
+  <script src="lib/subscription.js"></script>
   <script src="lib/notice.js"></script>
   <script src="lib/format.js"></script>
+  <script src="lib/ai-api.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

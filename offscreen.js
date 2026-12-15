@@ -29,6 +29,9 @@ const state = {
   mainWriter: null,
   meetOnlyWriter: null,
   micOnlyWriter: null,
+  recordingId: null,
+  meetAIWriter: null,
+  micAIWriter: null,
   paused: false,
   pausedSince: null,
   pausedAccumMs: 0,
@@ -134,6 +137,83 @@ function createAudioWriter(audioContext, sourceNode, quality) {
   };
 }
 
+// The AI copy of one track: mono, decimated to config.ai.pieceSampleRate, cut into standalone
+// MP3 pieces (a fresh encoder each) that go to IndexedDB as they complete. Silent pieces keep
+// their place and times but no audio, since only pieces with sound are ever uploaded. A failure
+// here stops this copy only; the recording itself carries on.
+function createAIWriter(audioContext, sourceNode, recordingId, track) {
+  const ai = MeetRecorderConfig.ai;
+  const downsampler = MeetRecorderAudioPrep.createDownsampler(audioContext.sampleRate, ai.pieceSampleRate);
+  const cutter = MeetRecorderAudioPrep.createPieceCutter({
+    sampleRate: ai.pieceSampleRate, minSec: ai.pieceMinSec, maxSec: ai.pieceMaxSec, quietRms: ai.quietRms,
+  });
+  const newEncoder = () => new globalThis.lamejs.Mp3Encoder(1, ai.pieceSampleRate, ai.pieceBitrate);
+  const processor = audioContext.createScriptProcessor(4096, 2, 1);
+  const sink = audioContext.createGain();
+  sink.gain.value = 0;
+  const writes = new Set();
+  let encoder = newEncoder();
+  let chunks = [];
+  let paused = false;
+  let error = null;
+
+  function store(piece) {
+    const finalChunk = encoder.flush();
+    if (finalChunk.length) chunks.push(new Int8Array(finalChunk));
+    const blob = piece.silent ? null : new Blob(chunks, { type: 'audio/mpeg' });
+    chunks = [];
+    encoder = newEncoder();
+    const write = MeetRecorderAIStore.putPiece({ recordingId, track, ...piece, blob })
+      .catch(thrown => { error ||= thrown; })
+      .finally(() => writes.delete(write));
+    writes.add(write);
+  }
+
+  function handle(events) {
+    for (const event of events) {
+      if (event.type === 'cut') {
+        store(event.piece);
+        continue;
+      }
+      const encoded = encoder.encodeBuffer(floatToInt16(event.samples));
+      if (encoded.length) chunks.push(new Int8Array(encoded));
+    }
+  }
+
+  processor.onaudioprocess = event => {
+    if (paused || error) return;
+    try {
+      const input = event.inputBuffer;
+      const left = input.getChannelData(0);
+      const right = input.numberOfChannels > 1 ? input.getChannelData(1) : left;
+      handle(cutter.push(downsampler.push(MeetRecorderAudioPrep.downmix(left, right))));
+    } catch (thrown) {
+      error = thrown;
+    }
+  };
+  sourceNode.connect(processor);
+  processor.connect(sink).connect(audioContext.destination);
+
+  return {
+    setPaused(value) { paused = value; },
+    disconnect() {
+      processor.onaudioprocess = null;
+      processor.disconnect();
+      sink.disconnect();
+    },
+    // Stops taking audio, stores the last piece and waits for every write. Resolves with the
+    // first error, or null.
+    async finish() {
+      paused = true;
+      if (!error) {
+        try { handle(cutter.finish()); } catch (thrown) { error = thrown; }
+      }
+      while (writes.size) await Promise.all([...writes]);
+      return error;
+    },
+  };
+}
+
 function stopTracks(stream) {
   stream?.getTracks().forEach(track => track.stop());
 }
@@ -146,6 +226,8 @@ function disconnectWriters() {
   state.mainWriter?.disconnect();
   state.meetOnlyWriter?.disconnect();
   state.micOnlyWriter?.disconnect();
+  state.meetAIWriter?.disconnect();
+  state.micAIWriter?.disconnect();
 }
 
 async function cleanup() {
@@ -161,7 +243,7 @@ async function cleanup() {
     outputAnalyser: null, finalMix: null, chunks: [], timer: null, mode: null, startedAt: null,
     includeMic: false, micMuted: true, settings: null, title: '', videoExtension: 'webm',
     videoFallbackNote: '', mainWriter: null, meetOnlyWriter: null, micOnlyWriter: null,
-    paused: false, pausedSince: null, pausedAccumMs: 0, licensed: false, finalMessageOverride: null, stoppedAt: null,
+    recordingId: null, meetAIWriter: null, micAIWriter: null, paused: false, pausedSince: null, pausedAccumMs: 0, licensed: false, finalMessageOverride: null, stoppedAt: null,
   });
 }
 
@@ -201,15 +283,24 @@ function license() {
   return licenseChecker;
 }
 
+// Pro is a valid offline key or an active AI notes subscription, both re-read every time.
+async function proNow() {
+  const [licenseStatus, subscriptionStatus] = await Promise.all([
+    license().current(),
+    MeetRecorderSubscription.load(backgroundStorage),
+  ]);
+  return MeetRecorderSubscription.pro(licenseStatus, subscriptionStatus, Date.now());
+}
+
 // Settings and license are re-read and re-verified here, not trusted from the START_RECORDING
 // message: a compromised or stale popup/service-worker message must never unlock a Pro feature.
 async function startRecording({ streamId, mode, title }) {
   if (state.recorder) throw new Error('A recording is already running.');
   const rawSettings = await MeetRecorderSettings.load(backgroundStorage);
-  const licenseStatus = await license().current();
-  if (!MeetRecorderLimits.allowedMode(mode, licenseStatus.pro)) throw new Error('Video recording is a Pro feature.');
+  const licensed = await proNow();
+  if (!MeetRecorderLimits.allowedMode(mode, licensed)) throw new Error('Video recording is a Pro feature.');
   state.mode = mode;
-  state.licensed = Boolean(licenseStatus.pro);
+  state.licensed = licensed;
   state.settings = MeetRecorderSettings.effective(rawSettings, state.licensed);
   state.title = title || '';
   state.includeMic = false;
@@ -246,6 +337,10 @@ async function startRecording({ streamId, mode, title }) {
 
   if (mode === 'audio') state.mainWriter = createAudioWriter(state.audioContext, state.finalMix, state.settings.audioQuality);
   if (state.settings.separateTracks) state.meetOnlyWriter = createAudioWriter(state.audioContext, state.tabAnalyser, state.settings.audioQuality);
+  // The mic copy taps micGain, so a muted or not yet enabled mic records silence in place.
+  state.recordingId = crypto.randomUUID();
+  state.meetAIWriter = createAIWriter(state.audioContext, state.tabAnalyser, state.recordingId, 'meet');
+  state.micAIWriter = createAIWriter(state.audioContext, state.micGain, state.recordingId, 'mic');
 
   const mixedAudioTracks = recordingDestination.stream.getAudioTracks();
   state.recordingStream = mode === 'video'
@@ -274,7 +369,7 @@ async function startRecording({ streamId, mode, title }) {
   state.recorder.start(1000);
 
   const message = mode === 'audio' ? audioModeMessage(state.settings.audioQuality) : videoModeMessage(state.videoExtension, state.videoFallbackNote);
-  await sendState({ recording: true, phase: 'recording', mode, includeMic: false, micMuted: true, startedAt: state.startedAt, paused: false, pausedAccumMs: 0, message });
+  await sendState({ recording: true, phase: 'recording', mode, recordingId: state.recordingId, includeMic: false, micMuted: true, startedAt: state.startedAt, paused: false, pausedAccumMs: 0, message });
   state.timer = setInterval(() => {
     const meetLevel = signalLevel(state.tabAnalyser);
     const micLevel = signalLevel(state.micAnalyser);
@@ -307,8 +402,7 @@ async function stopRecording(finalMessage) {
 }
 
 async function pauseRecording() {
-  const licenseStatus = await license().current();
-  if (!licenseStatus.pro) throw new Error('Pause and resume need Recorder Pro.');
+  if (!(await proNow())) throw new Error('Pause and resume need Recorder Pro.');
   if (!state.recorder || state.recorder.state === 'inactive' || state.paused) return;
   state.paused = true;
   state.pausedSince = Date.now();
@@ -316,12 +410,13 @@ async function pauseRecording() {
   state.mainWriter?.setPaused(true);
   state.meetOnlyWriter?.setPaused(true);
   state.micOnlyWriter?.setPaused(true);
+  state.meetAIWriter?.setPaused(true);
+  state.micAIWriter?.setPaused(true);
   await sendState({ recording: true, paused: true, pausedSince: state.pausedSince, message: 'Paused' });
 }
 
 async function resumeRecording() {
-  const licenseStatus = await license().current();
-  if (!licenseStatus.pro) throw new Error('Pause and resume need Recorder Pro.');
+  if (!(await proNow())) throw new Error('Pause and resume need Recorder Pro.');
   if (!state.recorder || !state.paused) return;
   state.pausedAccumMs += Date.now() - state.pausedSince;
   state.pausedSince = null;
@@ -330,6 +425,8 @@ async function resumeRecording() {
   state.mainWriter?.setPaused(false);
   state.meetOnlyWriter?.setPaused(false);
   state.micOnlyWriter?.setPaused(false);
+  state.meetAIWriter?.setPaused(false);
+  state.micAIWriter?.setPaused(false);
   const message = state.mode === 'audio' ? audioModeMessage(state.settings.audioQuality) : videoModeMessage(state.videoExtension, state.videoFallbackNote);
   await sendState({ recording: true, paused: false, pausedSince: null, pausedAccumMs: state.pausedAccumMs, message });
 }
@@ -378,8 +475,7 @@ async function enableMicrophone(deviceId) {
 }
 
 async function switchMicrophone(deviceId) {
-  const licenseStatus = await license().current();
-  if (!MeetRecorderLimits.canControlMic(licenseStatus.pro)) throw new Error('Switching microphones needs Recorder Pro.');
+  if (!MeetRecorderLimits.canControlMic(await proNow())) throw new Error('Switching microphones needs Recorder Pro.');
   if (!state.micStream) throw new Error('Enable the recording microphone first.');
   const wasMuted = state.micMuted;
   const label = await connectMicrophone(deviceId);
@@ -394,8 +490,7 @@ async function switchMicrophone(deviceId) {
 }
 
 async function setMicrophoneMuted(muted) {
-  const licenseStatus = await license().current();
-  if (!MeetRecorderLimits.canControlMic(licenseStatus.pro)) throw new Error('Muting the recording mic needs Recorder Pro.');
+  if (!MeetRecorderLimits.canControlMic(await proNow())) throw new Error('Muting the recording mic needs Recorder Pro.');
   if (!state.micStream) throw new Error('Enable the recording microphone first.');
   state.micMuted = muted;
   state.micGain.gain.setTargetAtTime(muted ? 0 : 1, state.audioContext.currentTime, .01);
@@ -414,8 +509,42 @@ function extraTracks() {
   return tracks;
 }
 
+function recordedMs(now) {
+  const openPauseMs = state.paused && state.pausedSince ? now - state.pausedSince : 0;
+  return Math.max(0, now - state.startedAt - state.pausedAccumMs - openPauseMs);
+}
+
+// Finishes both AI copies and saves the recording's metadata next to them. Everything it needs
+// is read from state before the first await, since cleanup() resets state meanwhile. The AI copy
+// is optional: if either copy failed it is deleted, and the saved files are never affected.
+async function saveAICopy() {
+  const recording = {
+    id: state.recordingId,
+    title: state.title,
+    startedAt: state.startedAt,
+    durationSec: recordedMs(Date.now()) / 1000,
+    mode: state.mode,
+    micUsed: state.includeMic,
+  };
+  const errors = await Promise.all([state.meetAIWriter, state.micAIWriter].map(writer => writer?.finish()));
+  if (errors.some(Boolean)) {
+    await MeetRecorderAIStore.deleteAICopy(recording.id);
+    return;
+  }
+  await MeetRecorderAIStore.putRecording({
+    ...recording,
+    aiCopyExpiresAt: Date.now() + MeetRecorderConfig.ai.aiCopyHours * 3600000,
+    job: null,
+    transcript: null,
+    notes: null,
+    translations: {},
+    asks: [],
+  });
+}
+
 async function saveRecording() {
   try {
+    const aiCopySaved = state.recordingId ? saveAICopy().catch(() => {}) : null;
     const mode = state.mode;
     const now = new Date();
     const filenameOptions = { template: state.settings.filenameTemplate, mode, title: state.title, subfolder: state.settings.subfolder, now };
@@ -460,6 +589,8 @@ async function saveRecording() {
       savedAt: Date.now(),
     };
 
+    await aiCopySaved;
+
     const extraCount = files.length - 1;
     const savedMessage = state.finalMessageOverride
       || `Saved ${MeetRecorderFormat.bytes(totalBytes)}${extraCount ? ` across ${files.length} files` : ''}`;
@@ -501,8 +632,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 chrome.runtime.sendMessage({ type: 'OFFSCREEN_READY' }).catch(() => {});
 
 // module is undefined in the browser, so this is a no-op there. It exists only so the license
-// gate on pauseRecording/resumeRecording can be covered by a node test without a real
-// AudioContext or MediaRecorder.
+// gate on pauseRecording/resumeRecording and the AI writer can be covered by node tests without
+// a real AudioContext or MediaRecorder.
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { RECORDING_SAMPLE_RATE, startRecording, stopRecording, pauseRecording, resumeRecording, enableMicrophone, switchMicrophone, setMicrophoneMuted };
+  module.exports = { RECORDING_SAMPLE_RATE, createAIWriter, startRecording, stopRecording, pauseRecording, resumeRecording, enableMicrophone, switchMicrophone, setMicrophoneMuted };
 }
