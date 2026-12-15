@@ -43,6 +43,16 @@ xvfb-run -a npm run e2e
 
 Try `rate=48000` as well: the device's sample rate changes how audio flows through the encoder.
 
+## Releasing to the Chrome Web Store
+
+`tools/release/package.sh [ref] [out-dir]` builds `meet-recorder-<version>-webstore.zip` from a committed ref, with only the files the extension loads. The **Publish to Chrome Web Store** workflow (Actions tab, run manually) runs the tests, builds that package, uploads it through the Chrome Web Store API V2 and, when **submit** is ticked, submits it for review.
+
+One-time setup by the publisher account owner:
+
+1. In Google Cloud, enable the **Chrome Web Store API** and create a service account with a JSON key.
+2. In the Chrome Web Store Developer Dashboard, add the service account's email to the publisher (Account settings), and note the **Publisher ID** and the extension's **item ID**.
+3. In this repository's **Settings > Secrets and variables > Actions**, add the secret `CWS_SERVICE_ACCOUNT_KEY` (the whole JSON key) and the variables `CWS_PUBLISHER_ID` and `CWS_EXTENSION_ID`.
+
 ## Pull requests
 
 - Use a short imperative title.

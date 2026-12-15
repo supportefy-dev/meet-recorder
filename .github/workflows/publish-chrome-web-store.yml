@@ -1,0 +1,98 @@
+name: Publish to Chrome Web Store
+
+# Manual only: someone with write access starts it from the Actions tab or the API.
+# Needs, in Settings > Secrets and variables > Actions:
+#   secret   CWS_SERVICE_ACCOUNT_KEY  JSON key of the service account added in the Developer Dashboard
+#   variable CWS_PUBLISHER_ID         Developer Dashboard > Account
+#   variable CWS_EXTENSION_ID         the item ID shown on the extension's dashboard page
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch, tag or commit to package
+        default: main
+        required: true
+      submit:
+        description: Submit for review after the upload (otherwise upload a draft only)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: chrome-web-store
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      API: https://chromewebstore.googleapis.com
+      ITEM: publishers/${{ vars.CWS_PUBLISHER_ID }}/items/${{ vars.CWS_EXTENSION_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+
+      - name: Check the setup
+        run: |
+          [ -n "${{ vars.CWS_PUBLISHER_ID }}" ] || { echo "::error::Variable CWS_PUBLISHER_ID is not set"; exit 1; }
+          [ -n "${{ vars.CWS_EXTENSION_ID }}" ] || { echo "::error::Variable CWS_EXTENSION_ID is not set"; exit 1; }
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run the tests
+        run: npm test
+
+      - name: Build the package
+        id: package
+        run: echo "zip=$(tools/release/package.sh HEAD dist)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chrome-web-store-package
+          path: ${{ steps.package.outputs.zip }}
+
+      - name: Get an access token
+        id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.CWS_SERVICE_ACCOUNT_KEY }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/chromewebstore
+
+      - name: Upload the package
+        env:
+          TOKEN: ${{ steps.auth.outputs.access_token }}
+          ZIP: ${{ steps.package.outputs.zip }}
+        run: |
+          code=$(curl -sS -o upload.json -w '%{http_code}' -X POST \
+            -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/zip" \
+            --data-binary "@$ZIP" "$API/upload/v2/$ITEM:upload")
+          cat upload.json; echo
+          [ "$code" -lt 400 ] || { echo "::error::Upload refused (HTTP $code)"; exit 1; }
+          if grep -q '"FAILED"' upload.json; then echo "::error::The store rejected the package"; exit 1; fi
+          # Processing can finish after the upload returns: wait until no state reads IN_PROGRESS.
+          for attempt in $(seq 1 24); do
+            curl -sS -o status.json -H "Authorization: Bearer $TOKEN" "$API/v2/$ITEM:fetchStatus"
+            if ! grep -q 'IN_PROGRESS' status.json; then break; fi
+            sleep 5
+          done
+          echo "Item status:"; cat status.json; echo
+          if grep -q '"FAILED"' status.json; then echo "::error::Package processing failed"; exit 1; fi
+
+      - name: Submit for review
+        if: inputs.submit
+        env:
+          TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: |
+          code=$(curl -sS -o publish.json -w '%{http_code}' -X POST \
+            -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+            -d '{"publishType":"DEFAULT_PUBLISH"}' "$API/v2/$ITEM:publish")
+          cat publish.json; echo
+          [ "$code" -lt 400 ] || { echo "::error::Submit refused (HTTP $code)"; exit 1; }
+          echo "Submitted for review. It goes live once Google approves it."
