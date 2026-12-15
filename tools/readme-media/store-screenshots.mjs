@@ -67,18 +67,27 @@ async function capturePopup(extensionId, state) {
   await send('Page.enable', {}, sessionId);
   await send('Emulation.setDeviceMetricsOverride', { width: 460, height: 900, deviceScaleFactor: 2, mobile: false }, sessionId);
   await send('Page.addScriptToEvaluateOnNewDocument', {
-    source: `navigator.mediaDevices.enumerateDevices = async () => ${JSON.stringify(FAKE_DEVICES)};`,
+    source: `navigator.mediaDevices.enumerateDevices = async () => ${JSON.stringify(FAKE_DEVICES)};
+      const realQuery = chrome.tabs.query.bind(chrome.tabs);
+      chrome.tabs.query = async options => (options && options.active) ? [{ id: 1, url: 'https://meet.google.com/abc-defg-hij', title: 'Weekly sync' }] : realQuery(options);`,
   }, sessionId);
   await send('Page.navigate', { url: `chrome-extension://${extensionId}/popup.html` }, sessionId);
   await wait(1200);
-  await evaluate(sessionId, `chrome.storage.local.set({ selectedMicId: 'usb' })`);
+  await evaluate(sessionId, `chrome.storage.local.set({ selectedMicId: 'usb', micAtStart: true, micPermissionGranted: true, recorderState: { recording: false, phase: 'idle' } })`);
   if (state === 'recording') {
-    await evaluate(sessionId, `chrome.storage.local.set({ recorderState: { recording: true, phase: 'recording', mode: 'audio', includeMic: true, micMuted: false, startedAt: Date.now() - 24000, meetLevel: .42, micLevel: .31, outputLevel: .5, message: 'Recording Meet audio + recording mic' } })`);
+    // Feed a few seconds of varied levels so the live waveform has history to draw.
+    await evaluate(sessionId, `(async () => {
+      for (let step = 0; step < 46; step += 1) {
+        const level = step % 9 < 2 ? .02 : .15 + Math.abs(Math.sin(step * 1.7)) * .6;
+        await chrome.storage.local.set({ recorderState: { recording: true, phase: 'recording', mode: 'audio', includeMic: true, micMuted: false, startedAt: Date.now() - 754000, meetLevel: level, micLevel: .31, outputLevel: level, message: '' } });
+        await new Promise(done => setTimeout(done, 60));
+      }
+    })()`);
   }
   await evaluate(sessionId, `loadMicrophones()`);
-  if (state === 'microphones') await evaluate(sessionId, `document.querySelector('#micPickerButton').click()`);
-  await wait(900);
-  const rect = JSON.parse((await evaluate(sessionId, 'JSON.stringify(document.querySelector(".shell").getBoundingClientRect())')).result.value);
+  if (state === 'microphones') await evaluate(sessionId, `document.querySelector('#micDevice').click()`);
+  await wait(1200);
+  const rect = JSON.parse((await evaluate(sessionId, 'JSON.stringify(document.querySelector(".app").getBoundingClientRect())')).result.value);
   const { data } = await send('Page.captureScreenshot', {
     format: 'png', clip: { x: rect.x, y: rect.y, width: rect.width, height: rect.height, scale: 1 },
   }, sessionId);
@@ -88,10 +97,12 @@ async function capturePopup(extensionId, state) {
 
 function swapImage(svgText, capture) {
   return svgText.replace(/<image x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)" xlink:href="data:image\/png;base64,[^"]+"/, (_, x, y, w, h) => {
-    const height = Number(h);
-    const width = Math.round(height * capture.width / capture.height);
+    const scale = Math.min(Number(w) / capture.width, Number(h) / capture.height);
+    const width = Math.round(capture.width * scale);
+    const height = Math.round(capture.height * scale);
     const centerX = Number(x) + Number(w) / 2;
-    return `<image x="${(centerX - width / 2).toFixed(1)}" y="${y}" width="${width}" height="${height}" xlink:href="data:image/png;base64,${capture.data}"`;
+    const centerY = Number(y) + Number(h) / 2;
+    return `<image x="${(centerX - width / 2).toFixed(1)}" y="${(centerY - height / 2).toFixed(1)}" width="${width}" height="${height}" xlink:href="data:image/png;base64,${capture.data}"`;
   });
 }
 

@@ -2,6 +2,36 @@
 
 All notable changes to Recorder for Google Meet™ are listed here. Versions follow the extension's `manifest.json`. Download any version from [Releases](https://github.com/supportefy-dev/meet-recorder/releases).
 
+## [4.5.4] - 2026-12-15
+
+### Changed
+
+- A new look for the popup, Settings and the microphone page, with automatic dark mode. The popup now fits on screen in every state, with larger text and real icons.
+- One main button: **Start recording** turns into **Stop and save** in place. While recording, **Add my mic** and **Pause** sit in a small row underneath.
+- A live waveform and a clear "Hearing the call" status replace the three level meters.
+- Free recordings show how much of the 40 minutes is left, and the bar turns amber in the last 5 minutes.
+- Pro features open a short Pro sheet inside the popup instead of a new tab, so you never leave your Meet call mid-recording.
+- On Settings, free users see Recorder Pro first, and a small "Saved" note confirms every change.
+
+### Added
+
+- If the active tab is not a Google Meet call, the popup says so before you press anything and offers **Open Google Meet**.
+- After saving, the popup shows the file name, length and size, with **Show in folder** and **New recording**. It also tells you when your mic was off, so your own voice is not in the file.
+- **Include my mic** lets you turn your microphone on before you start recording.
+- When the start and stop keyboard shortcut is set in Chrome, the main button shows it.
+
+### Fixed
+
+- Free MP3 recordings (64 kbps) went silent after the first half second on computers whose audio output runs at 44.1 kHz. The recorder now always processes audio at 48 kHz, so every MP3 and WAV quality keeps the full recording on any audio device.
+- Short recordings no longer report their size as "0.0 MB".
+
+## [4.5.3] - 2026-12-03
+
+### Changed
+
+- The early bird offer is closed, so the Settings page no longer offers free Pro keys by email. Keys already claimed keep working and never expire. Pro stays a one-time $4.99 purchase.
+- The store name is now **Recorder for Google Meet™: Record Meet Audio & Video (MP3, MP4)**, with a summary and listing copy that say what it records and what Pro adds. The toolbar and popup keep the short name.
+
 ## [4.5.2] - 2026-11-26
 
 ### Changed
