@@ -60,8 +60,8 @@
   <tr>
     <td width="33%" valign="top">
       <img src="assets/readme/icons/levels.svg" alt="" width="40" height="40"><br>
-      <strong>Live levels</strong><br>
-      <sub>Meters for Meet, your mic, and the final file, so you know the recording hears sound.</sub>
+      <strong>Live waveform</strong><br>
+      <sub>A live waveform and "Hearing the call" status, so you know the recording hears sound.</sub>
     </td>
     <td width="33%" valign="top">
       <img src="assets/readme/icons/privacy.svg" alt="" width="40" height="40"><br>
@@ -82,7 +82,7 @@ Pro is a one-time $4.99 purchase, paid through PayPal, with the license key emai
 
 | Feature | Free | Pro |
 | --- | :-: | :-: |
-| MP3 64 kbps audio, live meters | Yes | Yes |
+| MP3 64 kbps audio, live waveform | Yes | Yes |
 | Recording mic (can be enabled, stays on for the recording) | Yes | Yes |
 | Recording length | Up to 40 minutes | Unlimited |
 | Video recording (WEBM or MP4) | | Yes |
@@ -146,8 +146,8 @@ A free recording that reaches 40 minutes is saved automatically, with a warning 
       <sub><strong>Choose audio or video</strong></sub>
     </td>
     <td align="center" width="33%">
-      <img src="assets/media-pack/chrome-web-store/screenshot-02-live-recording-1280x800.png" alt="Live levels for Meet, mic, and the final recording" width="100%"><br>
-      <sub><strong>See levels while recording</strong></sub>
+      <img src="assets/media-pack/chrome-web-store/screenshot-02-live-recording-1280x800.png" alt="Live waveform and timer while recording" width="100%"><br>
+      <sub><strong>Know it hears the call</strong></sub>
     </td>
     <td align="center" width="33%">
       <img src="assets/media-pack/chrome-web-store/screenshot-03-microphone-selection-1280x800.png" alt="Choosing a recording microphone without losing Meet audio" width="100%"><br>
@@ -183,9 +183,9 @@ Then use **Load unpacked** and select the cloned repository folder.
 
 1. Open the Google Meet tab you want to capture and click the extension icon.
 2. Select **Audio** (or **Video** with Pro), then click **Start recording**. Meet audio starts immediately.
-3. Optionally click **Enable recording mic** and approve Chrome's one-time microphone prompt.
-4. Reopen the popup at any time to check the timer and live meters.
-5. Click **Stop and save**. Chrome downloads the completed file automatically.
+3. Optionally turn on **Include my mic** before you start (or click **Add my mic** while recording) and approve Chrome's one-time microphone prompt.
+4. Reopen the popup at any time to check the timer and the live waveform.
+5. Click **Stop and save**. Chrome downloads the file, and the popup shows its name, length and size with a **Show in folder** button.
 
 | Mode | File | Encoding |
 | --- | --- | --- |
@@ -227,7 +227,7 @@ Always obtain consent from meeting participants and follow the recording laws an
 
 ### Microphone is unavailable
 
-- Click **Enable recording mic** and allow access on the permission page.
+- Turn on **Include my mic** (or click **Add my mic** while recording) and allow access on the permission page.
 - Check Chrome's microphone permission for the extension.
 - Choose another device from the extension's microphone list.
 
