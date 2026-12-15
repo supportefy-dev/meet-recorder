@@ -346,17 +346,19 @@ pauseButton.addEventListener('click', async () => {
 settingsButton.addEventListener('click', () => chrome.runtime.openOptionsPage());
 
 async function loadLicense() {
-  const licenseStatus = await MeetRecorderLicense.current();
-  licensedNow = Boolean(licenseStatus.pro);
+  const [licenseStatus, subscriptionStatus] = await Promise.all([MeetRecorderLicense.current(), MeetRecorderSubscription.load()]);
+  licensedNow = MeetRecorderSubscription.pro(licenseStatus, subscriptionStatus, Date.now());
   proBadge.hidden = !licensedNow;
   render(latestState);
 }
 
 MeetRecorderLicense.onLicenseChange(() => loadLicense());
+MeetRecorderSubscription.onChange(() => loadLicense());
 
 chrome.storage.onChanged.addListener(changes => {
   if (changes.recorderState) render(changes.recorderState.newValue);
 });
+chrome.runtime.sendMessage({ type: 'AI_CLEANUP' }).catch(() => {});
 readState();
 loadMicrophones();
 loadLicense();

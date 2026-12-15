@@ -1,4 +1,4 @@
-importScripts('lib/config.js', 'lib/license.js', 'lib/notice.js');
+importScripts('lib/config.js', 'lib/license.js', 'lib/subscription.js', 'lib/notice.js', 'lib/ai-store.js');
 
 const OFFSCREEN_DOCUMENT = 'offscreen.html';
 const MEET_URL_PREFIX = 'https://meet.google.com/';
@@ -42,8 +42,14 @@ async function setState(patch) {
 }
 
 async function isLicensed() {
-  const status = await MeetRecorderLicense.current();
-  return Boolean(status.pro);
+  const [licenseStatus, subscriptionStatus] = await Promise.all([MeetRecorderLicense.current(), MeetRecorderSubscription.load()]);
+  return MeetRecorderSubscription.pro(licenseStatus, subscriptionStatus, Date.now());
+}
+
+// Deletes AI copies older than config.ai.aiCopyHours. Runs when the browser starts, after each
+// save and whenever the popup opens; a failure only means the next run tries again.
+function cleanupAICopies() {
+  MeetRecorderAIStore.cleanup().catch(() => {});
 }
 
 async function ensureOffscreenDocument() {
@@ -110,7 +116,10 @@ async function startRecordingOnTab(tab) {
 
 chrome.runtime.onInstalled.addListener(() => {
   setState(defaultState).catch(() => {});
+  cleanupAICopies();
 });
+
+chrome.runtime.onStartup.addListener(cleanupAICopies);
 
 chrome.commands.onCommand.addListener(async command => {
   if (command !== 'toggle-recording') return;
@@ -142,12 +151,17 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return false;
   }
   if (message.type === 'READ_STORAGE') {
-    const allowed = [MeetRecorderConfig.licenseStorageKey, MeetRecorderConfig.settingsStorageKey];
+    const allowed = [MeetRecorderConfig.licenseStorageKey, MeetRecorderConfig.settingsStorageKey, MeetRecorderConfig.ai.subscriptionStorageKey];
     const keys = [].concat(message.keys).filter(key => allowed.includes(key));
     chrome.storage.local.get(keys)
       .then(values => sendResponse({ ok: true, values }))
       .catch(error => sendResponse({ ok: false, error: error.message }));
     return true;
+  }
+  if (message.type === 'AI_CLEANUP') {
+    cleanupAICopies();
+    try { sendResponse({ ok: true }); } catch (_) {}
+    return false;
   }
   (async () => {
     if (message.type === 'PREPARE') {
@@ -213,6 +227,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       } else if (message.state.recording === false) {
         await chrome.action.setBadgeText({ text: '' });
       }
+      if (message.state.phase === 'saved') cleanupAICopies();
       sendResponse({ ok: true });
     }
   })().catch(async error => {
