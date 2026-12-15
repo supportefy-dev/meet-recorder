@@ -80,8 +80,6 @@
 
 Pro is a one-time $4.99 purchase, paid through PayPal, with the license key emailed to your PayPal address.
 
-**Early bird: the first 100 people who claim get a free Pro key by email; keys never expire.** Email bash@supportefy.com to claim your key.
-
 | Feature | Free | Pro |
 | --- | :-: | :-: |
 | MP3 64 kbps audio, live meters | Yes | Yes |
@@ -95,7 +93,7 @@ Pro is a one-time $4.99 purchase, paid through PayPal, with the license key emai
 | Custom file name template and a Downloads subfolder | | Yes |
 | Keyboard shortcut to start or stop (default Alt+Shift+R) | | Yes |
 
-A free recording that reaches 40 minutes is saved automatically, with a warning at 35 and 39 minutes. To activate Pro, open the extension's **Settings**, buy Pro or claim an early-bird key by email, then paste the key and click **Activate**. The key is checked offline on your computer.
+A free recording that reaches 40 minutes is saved automatically, with a warning at 35 and 39 minutes. To activate Pro, open the extension's **Settings**, buy Pro, then paste the key from your email and click **Activate**. The key is checked offline on your computer.
 
 ## How it works
 

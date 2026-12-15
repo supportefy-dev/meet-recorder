@@ -8,6 +8,13 @@ All notable changes to Recorder for Google Meet™ are listed here. Versions fol
 
 - Free MP3 recordings (64 kbps) went silent after the first half second on computers whose audio output runs at 44.1 kHz. The recorder now always processes audio at 48 kHz, so every MP3 and WAV quality keeps the full recording on any audio device.
 
+## [4.5.3] - 2026-12-03
+
+### Changed
+
+- The early bird offer is closed, so the Settings page no longer offers free Pro keys by email. Keys already claimed keep working and never expire. Pro stays a one-time $4.99 purchase.
+- The store name is now **Recorder for Google Meet™: Record Meet Audio & Video (MP3, MP4)**, with a summary and listing copy that say what it records and what Pro adds. The toolbar and popup keep the short name.
+
 ## [4.5.2] - 2026-11-26
 
 ### Changed

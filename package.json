@@ -1,7 +1,7 @@
 {
   "name": "meet-recorder",
   "private": true,
-  "version": "4.5.2",
+  "version": "4.5.3",
   "description": "Record Google Meet tab audio as MP3 locally, free up to 40 minutes, with Pro adding video, unlimited length, and more.",
   "scripts": {
     "test": "node --test",
