@@ -30,7 +30,7 @@ let view = 'idle';
 let licensed = false;
 let onMeet = null;
 let mode = 'audio';
-let micAtStart = false;
+let micAtStart = true;
 let micPermission = false;
 let microphones = [];
 let selectedMicId = 'default';
@@ -229,13 +229,12 @@ function render(state = latest) {
 }
 
 function renderMicRow() {
-  const on = micAtStart && micPermission;
-  ui.micSwitch.setAttribute('aria-checked', String(on));
+  ui.micSwitch.setAttribute('aria-checked', String(micAtStart));
   const selected = microphones.find(device => device.deviceId === selectedMicId) || microphones[0];
-  ui.micDeviceLabel.textContent = on
-    ? (selected ? friendlyMicName(selected.label) : 'Default microphone')
-    : 'Off: only the call is recorded';
-  ui.micDevice.disabled = !on || microphones.length < 2;
+  ui.micDeviceLabel.textContent = !micAtStart ? 'Off: only the call is recorded'
+    : !micPermission ? 'Chrome asks once when you start'
+    : selected ? friendlyMicName(selected.label) : 'Default microphone';
+  ui.micDevice.disabled = !micAtStart || !micPermission || microphones.length < 2;
 }
 
 function renderTools() {
@@ -354,9 +353,16 @@ async function beginRecording() {
     const streamId = await chrome.tabCapture.getMediaStreamId({ targetTabId: tab.id });
     const result = await chrome.runtime.sendMessage({ type: 'START_RECORDING', streamId, mode, tabId: tab.id, includeMic: false });
     if (!result?.ok) throw new Error(result?.error || 'Could not start recording.');
+    // The mic is on by default. The call is already recording, so the one-time Chrome prompt
+    // (first recording only) can add the mic without missing any of the call.
     if (micAtStart && micPermission) {
       const mic = await chrome.runtime.sendMessage({ type: 'ENABLE_MIC', deviceId: selectedMicId });
-      if (!mic?.ok) say('Recording the call. Your mic could not be added.');
+      if (!mic?.ok) {
+        await chrome.storage.local.set({ micPermissionGranted: false });
+        await openMicPermission();
+      }
+    } else if (micAtStart) {
+      await openMicPermission();
     }
   } catch (error) {
     await chrome.storage.local.set({ recorderState: { ...latest, recording: false, phase: 'error', message: error.message } });
@@ -485,7 +491,7 @@ chrome.storage.onChanged.addListener(changes => {
     render(changes.recorderState.newValue);
   }
   if (changes.micPermissionGranted) { micPermission = Boolean(changes.micPermissionGranted.newValue); loadMicrophones(); }
-  if (changes.micAtStart) { micAtStart = Boolean(changes.micAtStart.newValue); render(); }
+  if (changes.micAtStart) { micAtStart = changes.micAtStart.newValue !== false; render(); }
 });
 MeetRecorderLicense.onLicenseChange(() => loadLicense().then(loadShortcut));
 navigator.mediaDevices.addEventListener('devicechange', loadMicrophones);
@@ -493,7 +499,7 @@ navigator.mediaDevices.addEventListener('devicechange', loadMicrophones);
 async function init() {
   ui.proPrice.textContent = new Intl.NumberFormat('en-US', { style: 'currency', currency: config.currency }).format(config.price);
   const saved = await chrome.storage.local.get(['recorderState', 'micAtStart', 'micPermissionGranted', 'selectedMicId']);
-  micAtStart = Boolean(saved.micAtStart);
+  micAtStart = saved.micAtStart !== false;
   micPermission = Boolean(saved.micPermissionGranted);
   selectedMicId = saved.selectedMicId || 'default';
   render(saved.recorderState || {});
