@@ -2,7 +2,7 @@
 # Builds the Chrome Web Store package from the committed tree:
 #   tools/release/package.sh [git-ref] [out-dir]
 # Prints the path of meet-recorder-<version>-webstore.zip. Only the files the extension loads go
-# in; tests, tools, docs and store artwork stay out. Fails if a page references a missing file or
+# in; tests, tools, docs and store artwork stay out, and the manifest "key" is removed. Fails if a page references a missing file or
 # manifest.json and package.json disagree on the version.
 set -euo pipefail
 
@@ -32,6 +32,16 @@ fi
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 git archive "$ref" "${files[@]}" | tar -x -C "$work"
+
+# The store assigns the extension ID itself and refuses a package whose manifest has a "key".
+# The key stays in the repository so unpacked builds keep the store's ID.
+node -e '
+  const fs = require("fs");
+  const file = process.argv[1];
+  const manifest = JSON.parse(fs.readFileSync(file, "utf8"));
+  delete manifest.key;
+  fs.writeFileSync(file, JSON.stringify(manifest, null, 2) + "\n");
+' "$work/manifest.json"
 
 missing=0
 for page in "$work"/*.html; do
