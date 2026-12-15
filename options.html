@@ -5,14 +5,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Recorder for Google Meet™ Settings</title>
-  <link rel="stylesheet" href="popup.css">
+  <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="options.css">
 </head>
 <body>
   <main class="page">
     <header class="topbar">
-      <span class="brand" aria-hidden="true"><i></i></span>
-      <div class="identity"><h1>Recorder for Google Meet<sup>™</sup></h1><p>Recording settings</p></div>
+      <span class="logo"><img src="icons/icon-48.png" alt="" width="34" height="34"></span>
+      <div class="identity"><h1>Recorder for Google Meet<sup>™</sup></h1><p>Settings · saved on this computer</p></div>
     </header>
 
     <section class="card" aria-labelledby="recordingHeading">
@@ -76,26 +76,26 @@
           <b>Early bird:</b> the first <span id="earlyBirdSeats">100</span> people who claim get a free Pro key by email; keys never expire.
           <a id="earlyBirdLink" href="#">Email us to claim your key</a>.
         </div>
-        <a id="buyButton" class="primary buy-button" href="#" target="_blank" rel="noopener noreferrer">Buy Recorder Pro &middot; <span id="buyPrice">$4.99</span></a>
+        <a id="buyButton" class="btn btn-brand buy-button" href="#" target="_blank" rel="noopener noreferrer">Buy Recorder Pro &middot; <span id="buyPrice">$4.99</span></a>
         <p class="hint">Sold by Supportefy LLC through PayPal, not by Google.</p>
         <p class="hint">Your license key is emailed to your PayPal address after payment.</p>
         <form id="activateForm" class="activate-form">
           <label for="licenseKey">License key</label>
           <input type="text" id="licenseKey" name="licenseKey" autocomplete="off" spellcheck="false" placeholder="BASH1-..." aria-describedby="licenseError">
-          <button type="submit" id="activateButton">Activate</button>
+          <button type="submit" id="activateButton" class="btn btn-primary">Activate</button>
         </form>
         <p id="licenseError" class="error-text" role="alert" hidden></p>
       </div>
 
       <div id="proLicensed" hidden>
         <p class="status-line success" role="status">Licensed to <b id="licensedEmail"></b></p>
-        <button type="button" id="removeLicenseButton" class="secondary">Remove license</button>
+        <button type="button" id="removeLicenseButton" class="btn">Remove license</button>
       </div>
 
       <p class="donate-line">Just want to say thanks? <a id="donateLink" href="#" target="_blank" rel="noopener noreferrer">Donate</a></p>
     </section>
 
-    <p class="save-status" id="saveStatus" role="status" aria-live="polite">&nbsp;</p>
+    <p class="save-toast" id="saveStatus" role="status" aria-live="polite"></p>
 
     <footer class="page-footer">Google Meet is a trademark of Google LLC. Not affiliated with or endorsed by Google.</footer>
   </main>

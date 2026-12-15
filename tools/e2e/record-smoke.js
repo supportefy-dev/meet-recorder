@@ -103,7 +103,7 @@ async function waitForDownload(dir, timeoutMs) {
     await popup.goto(`chrome-extension://${EXTENSION_ID}/popup.html`);
     await popup.waitForTimeout(800);
     const audioStatus = await popup.locator('body').innerText();
-    if (!/Capture signal is healthy/.test(audioStatus)) failures.push('popup did not report a healthy capture signal');
+    if (!/Hearing the call/.test(audioStatus)) failures.push('popup did not report that it hears the call');
     await popup.screenshot({ path: path.join(work, 'popup-recording.png') });
 
     const stopped = await popup.evaluate(() => chrome.runtime.sendMessage({ type: 'STOP_RECORDING' }));

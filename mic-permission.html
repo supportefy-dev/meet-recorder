@@ -3,17 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Enable recording microphone</title>
+  <title>Allow your recording mic</title>
+  <link rel="icon" type="image/png" href="icons/icon-32.png">
+  <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="mic-permission.css">
 </head>
 <body>
-  <main>
-    <span class="mark">⌁</span>
-    <small>RECORDER FOR GOOGLE MEET™</small>
-    <h1>Enable your recording mic</h1>
-    <p id="message">This permission is used only to mix your microphone into the recording stored on your device.</p>
-    <button id="allowButton"><span>Allow microphone</span><i>→</i></button>
-    <footer>◇ Nothing is uploaded or transmitted by this extension.</footer>
+  <main class="card">
+    <span class="logo"><img src="icons/icon-48.png" alt="" width="34" height="34"></span>
+    <div class="mic-orb" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>
+    </div>
+    <h1 id="title">Allow your recording mic</h1>
+    <p id="message">Chrome asks once. Your voice is mixed only into recordings you make, and stays on this computer.</p>
+    <button id="allowButton" class="btn btn-primary"><span>Allow microphone</span></button>
+    <p class="private"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>Nothing is uploaded or sent anywhere.</p>
   </main>
   <script src="mic-permission.js"></script>
 </body>
