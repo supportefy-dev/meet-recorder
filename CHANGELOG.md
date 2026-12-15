@@ -2,6 +2,13 @@
 
 All notable changes to Recorder for Google Meet™ are listed here. Versions follow the extension's `manifest.json`. Download any version from [Releases](https://github.com/supportefy-dev/meet-recorder/releases).
 
+## [4.5.5] - 2026-12-15
+
+### Changed
+
+- **Include my mic** is now on by default, so your own voice is in the recording unless you turn it off. The first time, the call starts recording right away and Chrome then asks once for the microphone; the mic joins the running recording. Turning it off is remembered.
+- The recording notice and the privacy policy now say the mic is included by default and how to turn it off.
+
 ## [4.5.4] - 2026-12-15
 
 ### Changed
