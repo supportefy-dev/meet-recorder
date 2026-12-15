@@ -369,7 +369,7 @@ async function startRecording({ streamId, mode, title }) {
   state.recorder.start(1000);
 
   const message = mode === 'audio' ? audioModeMessage(state.settings.audioQuality) : videoModeMessage(state.videoExtension, state.videoFallbackNote);
-  await sendState({ recording: true, phase: 'recording', mode, includeMic: false, micMuted: true, startedAt: state.startedAt, paused: false, pausedAccumMs: 0, message });
+  await sendState({ recording: true, phase: 'recording', mode, recordingId: state.recordingId, includeMic: false, micMuted: true, startedAt: state.startedAt, paused: false, pausedAccumMs: 0, message });
   state.timer = setInterval(() => {
     const meetLevel = signalLevel(state.tabAnalyser);
     const micLevel = signalLevel(state.micAnalyser);

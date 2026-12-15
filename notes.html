@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AI notes · Recorder for Google Meet™</title>
+  <link rel="icon" type="image/png" href="icons/icon-32.png">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="notes.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="side" aria-label="Your meetings">
+      <header class="side-top">
+        <span class="logo"><img src="icons/icon-48.png" alt="" width="34" height="34"></span>
+        <div><b>AI notes</b><small>Saved on this computer</small></div>
+      </header>
+      <nav id="meetingList" class="meetings"></nav>
+      <p id="emptyList" class="empty" hidden>Your meetings appear here after you record one.</p>
+    </aside>
+
+    <main id="main" class="main" aria-live="polite"></main>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+
+  <script src="lib/config.js"></script>
+  <script src="lib/subscription.js"></script>
+  <script src="lib/settings.js"></script>
+  <script src="lib/captions.js"></script>
+  <script src="lib/transcript.js"></script>
+  <script src="lib/ai-store.js"></script>
+  <script src="lib/ai-api.js"></script>
+  <script src="lib/ai-jobs.js"></script>
+  <script src="notes.js"></script>
+</body>
+</html>

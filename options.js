@@ -104,7 +104,8 @@ function updatePreview() {
 function scheduleSave() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(async () => {
-    await settingsLib.save(currentFormValues());
+    // Merge with what is stored so settings this form does not show (the AI notes ones) survive.
+    await settingsLib.save({ ...(await settingsLib.load()), ...currentFormValues() });
     saveStatus.textContent = 'Saved';
     saveStatus.classList.add('on');
     clearTimeout(scheduleSave.hide);

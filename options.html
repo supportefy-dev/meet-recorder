@@ -50,6 +50,26 @@
       </div>
     </section>
 
+    <section class="card ai-card" id="ai" aria-labelledby="aiHeading" hidden>
+      <div class="ai-head"><h2 id="aiHeading">AI notes</h2><span class="ai-tag">NEW</span></div>
+      <div id="aiBody" aria-live="polite"></div>
+      <div class="ai-always">
+        <div class="ai-switch">
+          <button type="button" id="aiCaptions" class="switch" role="switch" aria-checked="false" aria-labelledby="aiCaptionsLabel"></button>
+          <span><b id="aiCaptionsLabel">Use Meet captions when available</b><small>Real speaker names and fewer minutes used. Turn on captions in Meet while you record. Chrome asks once to read meet.google.com, only for the captions.</small></span>
+        </div>
+        <div>
+          <b class="ai-label" id="aiLanguageLabel">Notes language</b>
+          <div class="ai-lang" role="radiogroup" aria-labelledby="aiLanguageLabel">
+            <button type="button" role="radio" data-lang="auto" aria-checked="true">Auto</button>
+            <button type="button" role="radio" data-lang="ar" aria-checked="false">Arabic</button>
+            <button type="button" role="radio" data-lang="en" aria-checked="false">English</button>
+          </div>
+          <small class="ai-small">Auto writes the notes in the language spoken in the meeting.</small>
+        </div>
+      </div>
+    </section>
+
     <section class="card pro-card" id="proSection" aria-labelledby="proHeading">
       <div class="pro-head">
         <div>
@@ -104,6 +124,8 @@
   <script src="lib/settings.js"></script>
   <script src="lib/license.js"></script>
   <script src="lib/subscription.js"></script>
+  <script src="lib/ai-api.js"></script>
   <script src="options.js"></script>
+  <script src="options-ai.js"></script>
 </body>
 </html>
