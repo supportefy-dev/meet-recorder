@@ -28,7 +28,7 @@ For capture changes, manually verify:
 2. Video WEBM recording and playback.
 3. Meet audio while the recording microphone is disabled.
 4. Microphone enable, mute, unmute, and device switching.
-5. Signal meters and session state after reopening the popup.
+5. Live waveform, "Hearing the call" status and session state after reopening the popup.
 6. Stop, download, and a second recording in the same Meet tab.
 
 ### Automated end-to-end check (Linux, CI, cloud)

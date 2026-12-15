@@ -1,1 +1,15 @@
-:root{color-scheme:dark;--blue:#8db8ff;--mint:#62e5bb}*{box-sizing:border-box}body{display:grid;min-height:100vh;margin:0;padding:24px;place-items:center;color:#f7f8fb;background:radial-gradient(circle at 20% 10%,rgba(141,184,255,.18),transparent 35%),#090a0d;font:500 14px/1.55 "Google Sans","Avenir Next","Segoe UI Variable",sans-serif}main{width:min(430px,100%);padding:34px;border-radius:30px;background:linear-gradient(155deg,rgba(28,31,39,.98),rgba(13,15,19,.98));box-shadow:0 30px 90px rgba(0,0,0,.26),inset 0 1px 1px rgba(255,255,255,.13);text-align:center}.mark{display:grid;width:58px;height:58px;margin:0 auto 20px;place-items:center;border-radius:19px;color:var(--blue);background:rgba(141,184,255,.12);box-shadow:inset 0 1px 1px rgba(255,255,255,.12),0 12px 30px rgba(0,0,0,.2);font-size:25px}small{color:#7b8491;font-size:9px;letter-spacing:.18em}h1{margin:8px 0 10px;font-size:25px;letter-spacing:-.035em}p{margin:0 0 24px;color:#969eaa}button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:54px;padding:7px 8px 7px 20px;border:0;border-radius:999px;color:#07120f;background:linear-gradient(110deg,#92eccf,#61dfb5);font:750 13px/1 inherit;cursor:pointer;box-shadow:inset 0 1px 1px rgba(255,255,255,.42),0 14px 30px rgba(62,205,158,.14);transition:transform .5s cubic-bezier(.16,1,.3,1)}button:hover{transform:translateY(-2px)}button:disabled{opacity:.55;cursor:default}button i{display:grid;width:40px;height:40px;place-items:center;border-radius:50%;color:#eafff8;background:rgba(7,46,36,.76);font-size:17px;font-style:normal}footer{margin-top:18px;color:#646d79;font-size:9px}
+body { display: grid; min-height: 100vh; padding: 24px; place-items: center; }
+main { width: min(420px, 100%); padding: 32px 28px 24px; text-align: center; box-shadow: var(--shadow-2); animation: rise .5s var(--ease) both; }
+.logo { margin: 0 auto; }
+.mic-orb { position: relative; display: grid; width: 72px; height: 72px; margin: 22px auto 18px; place-items: center; border-radius: 50%; background: var(--surface-2); color: var(--ink); }
+.mic-orb::before, .mic-orb::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--brand); border-radius: 50%; opacity: 0; animation: ripple 2.2s var(--ease) infinite; }
+.mic-orb::after { animation-delay: 1.1s; }
+.mic-orb svg { width: 30px; height: 30px; }
+h1 { margin: 0 0 8px; font-size: 22px; letter-spacing: -.02em; }
+#message { margin: 0 0 22px; color: var(--muted); font-size: 14px; }
+#allowButton { width: 100%; min-height: 48px; font-size: 15px; }
+.private { display: inline-flex; align-items: center; gap: 6px; margin: 16px 0 0; color: var(--muted); font-size: 12px; }
+.private svg { width: 14px; height: 14px; }
+body.success .mic-orb { background: var(--live); color: #fff; }
+body.success .mic-orb::before, body.success .mic-orb::after { border-color: var(--live); }
+body.failed .mic-orb { background: var(--rec-soft); color: var(--rec); }

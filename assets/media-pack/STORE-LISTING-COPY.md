@@ -25,7 +25,7 @@ Open your Google Meet tab, click the Recorder icon, choose Audio or Video, and c
 FREE
 - Record Meet audio as a 64 kbps MP3, up to 40 minutes per recording (saved automatically at the limit, with warnings at 35 and 39 minutes).
 - Add your microphone when you want your own voice in the file, without touching Meet's mute button.
-- Live level meters for Meet, your mic and the final recording, so you know it is hearing sound.
+- A live waveform and a clear "Hearing the call" status, so you know it is recording sound.
 
 RECORDER PRO (one-time $4.99)
 - Video recording of the Meet tab as MP4 or WEBM, with the meeting and mic audio mixed in.
@@ -53,7 +53,7 @@ Google Meet is a trademark of Google LLC. Not affiliated with or endorsed by Goo
 ## Screenshot captions
 
 1. Choose MP3 audio or WEBM video.
-2. Check recording levels and control the mic.
+2. Know it hears the call: live waveform and timer.
 3. Select or switch the recording microphone.
 
 ## Promotional video script
@@ -62,7 +62,7 @@ Google Meet is a trademark of Google LLC. Not affiliated with or endorsed by Goo
 | --- | --- | --- |
 | 0-5 s | Open a test Google Meet tab and the extension popup. | "Capture the meeting you choose." |
 | 5-10 s | Select Audio, then show Video as the alternative. | "Save audio as MP3 or video as WEBM." |
-| 10-17 s | Start recording and show the live meters. | "See your recording levels live." |
+| 10-17 s | Start recording and show the live waveform. | "See it hearing the call, live." |
 | 17-23 s | Open the microphone chooser. | "Add your mic only when you need it." |
 | 23-30 s | Stop and show the local download. | "Stop, save, and keep the file on your device." |
 

@@ -5,77 +5,133 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Recorder for Google Meet™</title>
+  <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="popup.css">
-  <link rel="stylesheet" href="popup-audit-fixes.css">
 </head>
-<body>
-  <main class="shell">
-    <header class="topbar">
-      <span class="brand" aria-hidden="true"><i></i></span>
-      <div class="identity"><h1>Recorder for Google Meet<sup>™</sup></h1><p>Records locally on this computer</p></div>
-      <div class="state-group">
-        <em id="proBadge" class="pro-badge" hidden>PRO</em>
-        <span class="state"><i id="stateDot"></i><b id="stateLabel">READY</b></span>
+<body data-view="idle">
+  <main class="app">
+    <header class="top">
+      <span class="logo"><img src="icons/icon-48.png" alt="" width="34" height="34"></span>
+      <div class="identity">
+        <h1>Recorder for Google Meet<sup>™</sup></h1>
+        <p>Saved only on this computer</p>
       </div>
+      <em id="proBadge" class="pro-tag" hidden>PRO</em>
+      <span id="statePill" class="pill"><i></i><span id="stateLabel">Ready</span></span>
     </header>
 
-    <section class="session" aria-label="Recording status">
-      <div class="clock"><small>Recording time</small><strong id="sessionTimer">00:00:00</strong><em id="freeLimitNote" class="free-note" hidden>Free: up to 40 min</em></div>
-      <div class="health"><span id="healthDot"></span><p><small>Audio status</small><b id="healthText">Ready to capture</b></p></div>
-    </section>
+    <div id="banner" class="banner" role="alert" hidden></div>
 
-    <section class="monitor" aria-label="Live audio monitor">
-      <div class="section-title"><h2>Levels</h2><span>Live monitor</span></div>
-      <div class="meter"><span><b>Meet</b><small>Other people</small></span><i><b id="meetBar"></b></i><em id="meetText">Standby</em></div>
-      <div class="meter"><span><b>Mic</b><small>Your voice</small></span><i><b id="micBar"></b></i><em id="micText">Standby</em></div>
-      <div class="meter output"><span><b>Recording</b><small>Final file</small></span><i><b id="outputBar"></b></i><em id="outputText">Standby</em></div>
-    </section>
-
-    <fieldset id="modes" class="modes">
-      <legend>Recording type</legend>
-      <label><input type="radio" name="mode" value="audio" checked><span><b>Audio</b><small>MP3 · small file</small></span><i></i></label>
-      <label><input type="radio" name="mode" value="video" id="videoModeInput"><span><b>Video</b><small>WEBM or MP4</small></span><em id="videoModePro" class="pro-tag mode-tag" hidden>PRO</em><i></i></label>
-    </fieldset>
-
-    <section class="mic-deck">
-      <div class="section-title"><h2>Microphone</h2><span>Controlled here, not in Meet</span></div>
-      <div id="devicePicker" class="device-picker">
-        <span class="device-glyph">MIC</span>
-        <select id="micSelect" tabindex="-1" aria-hidden="true"><option value="">Enable mic to list devices</option></select>
-        <button id="micPickerButton" class="picker-trigger" type="button" aria-haspopup="listbox" aria-expanded="false"><span><b id="micPickerLabel">Microphone not enabled</b><small id="micPickerMeta">Choose an input after enabling</small></span></button>
-        <span class="chevron">⌄</span>
+    <section id="hero" class="hero card" aria-label="Recording status">
+      <div class="hero-top">
+        <div id="clock" class="clock tnum" role="timer" aria-label="Recording time 00:00"></div>
+        <div class="hear"><small>Call audio</small><b id="hearText">Ready</b></div>
       </div>
-      <button id="micButton" class="mic-control" hidden><span><b id="micButtonLabel">Enable recording mic</b><small id="micButtonMeta">Independent from Google Meet</small></span><em id="micPro" class="pro-tag" hidden>PRO</em><i id="micButtonIcon">OFF</i></button>
+      <canvas id="wave" class="wave" height="44" aria-hidden="true"></canvas>
+      <div id="limit" class="limit">
+        <div class="limit-row"><span id="limitLabel">Free plan · audio up to 40 min</span><em id="limitLeft" class="tnum"></em></div>
+        <div class="limit-bar"><b id="limitBar"></b></div>
+      </div>
     </section>
 
-    <div class="actions">
-      <button id="startButton" class="primary"><span><b>Start recording</b><small>Capture the active Meet tab</small></span><i>REC</i></button>
-      <button id="stopButton" class="stop" hidden><span><b>Stop and save</b><small>Download the recording</small></span><i>STOP</i></button>
-      <button id="pauseButton" class="pause" hidden><span><b id="pauseButtonLabel">Pause recording</b><small>Timer stops while paused</small></span><em id="pausePro" class="pro-tag" hidden>PRO</em><i id="pauseButtonIcon">PAUSE</i></button>
+    <section id="savedCard" class="saved card" aria-labelledby="savedTitle" hidden>
+      <div class="saved-top">
+        <svg class="check" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15"/><path d="M9 15.5l4 4 8-9"/></svg>
+        <div class="saved-text"><b id="savedTitle">Saved to Downloads</b><small id="savedName"></small><small id="savedMeta" class="tnum"></small></div>
+      </div>
+      <p id="savedMicHint" class="saved-hint" hidden>Your mic was off, so your own voice is not in this file.</p>
+      <div class="saved-actions">
+        <button type="button" id="showFileButton" class="btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>Show in folder</button>
+        <button type="button" id="newRecordingButton" class="btn">New recording</button>
+      </div>
+    </section>
+
+    <div id="modes" class="seg" role="radiogroup" aria-label="Recording type">
+      <span class="seg-thumb" aria-hidden="true"></span>
+      <button type="button" role="radio" aria-checked="true" data-mode="audio">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg>Audio</button>
+      <button type="button" role="radio" aria-checked="false" data-mode="video" id="videoMode">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3z"/></svg>Video<em id="videoPro" class="pro-tag">PRO</em></button>
     </div>
-    <p id="status" class="status" role="status">Open a Google Meet tab to begin.</p>
-    <footer>
-      <span>Private by design <i></i> No upload or account required</span>
-      <span><button type="button" id="settingsButton" class="footer-link" aria-label="Open Recorder for Google Meet settings">Settings</button>
-      <a href="https://github.com/supportefy-dev/meet-recorder" target="_blank" rel="noopener noreferrer" aria-label="Open the Recorder for Google Meet repository on GitHub">GitHub &#8599;</a></span>
+    <p id="modeChip" class="mode-chip" hidden></p>
+
+    <section id="micRow" class="mic-row card">
+      <span class="mic-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></span>
+      <div class="mic-text">
+        <b>Include my mic</b>
+        <button type="button" id="micDevice" class="mic-device" aria-haspopup="listbox"><span id="micDeviceLabel">Off: only the call is recorded</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 10l5 5 5-5"/></svg></button>
+      </div>
+      <button type="button" id="micSwitch" class="switch" role="switch" aria-checked="false" aria-label="Include my mic in the recording"></button>
+    </section>
+
+    <button type="button" id="cta" class="cta">
+      <span class="cta-dot" aria-hidden="true"></span>
+      <span id="ctaLabel">Start recording</span>
+      <kbd id="shortcutHint" hidden></kbd>
+    </button>
+
+    <div id="tools" class="tools" hidden>
+      <div class="tool-split">
+        <button type="button" id="micTool" class="btn tool">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/><path class="slash" d="M4 4l16 16"/></svg><span id="micToolLabel">Add my mic</span><em id="micToolPro" class="pro-tag" hidden>PRO</em></button>
+        <button type="button" id="micToolMenu" class="btn tool tool-more" aria-label="Choose recording microphone" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 10l5 5 5-5"/></svg></button>
+      </div>
+      <button type="button" id="pauseTool" class="btn tool">
+        <svg id="pauseIcon" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg><span id="pauseLabel">Pause</span><em id="pausePro" class="pro-tag">PRO</em></button>
+    </div>
+
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+
+    <footer class="foot">
+      <span class="private"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>Nothing is uploaded</span>
+      <span class="links">
+        <button type="button" id="settingsButton" class="link">Settings</button>
+        <a href="https://github.com/supportefy-dev/meet-recorder" target="_blank" rel="noopener noreferrer" class="link">GitHub</a>
+      </span>
     </footer>
 
-    <section id="recordingNotice" class="mic-sheet" aria-labelledby="recordingNoticeTitle" hidden>
-      <div class="sheet-intro"><small>BEFORE YOU RECORD</small><h2 id="recordingNoticeTitle">Recording notice</h2><p>This records this tab's audio, and video with Pro. Your microphone is recorded only if you enable it. Files save only on this computer; nothing is uploaded. Get everyone's consent where the law requires it.</p></div>
-      <button id="recordingNoticeAccept" type="button" class="primary"><span><b>I understand</b></span></button>
+    <div id="scrim" class="scrim" hidden></div>
+
+    <section id="noticeSheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="noticeTitle" hidden>
+      <h2 id="noticeTitle">Before you record</h2>
+      <ul class="sheet-list">
+        <li>This records the Meet tab's audio, and its video with Pro.</li>
+        <li>Your microphone is recorded only if you turn it on.</li>
+        <li>Files are saved only on this computer. Nothing is uploaded.</li>
+        <li>Get everyone's consent where the law requires it.</li>
+      </ul>
+      <button type="button" id="noticeAccept" class="btn btn-primary sheet-cta">I understand, start recording</button>
+      <button type="button" class="btn btn-ghost sheet-cta" data-close>Not now</button>
     </section>
 
-    <section id="micSheet" class="mic-sheet" aria-labelledby="micSheetTitle" hidden>
-      <header><button id="micSheetBack" type="button"><i>←</i><span>Back</span></button><span>Audio input</span></header>
-      <div class="sheet-intro"><small>MICROPHONE</small><h2 id="micSheetTitle">Choose an input</h2><p>The selected microphone is used only by this recording.</p></div>
-      <div id="micMenu" class="mic-menu" role="listbox" aria-label="Choose recording microphone" hidden></div>
-      <p class="sheet-note">You can switch inputs while recording without interrupting Meet audio.</p>
+    <section id="micSheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="micSheetTitle" hidden>
+      <h2 id="micSheetTitle">Recording microphone</h2>
+      <p class="sheet-sub">Used only by this recording. Meet keeps its own mic setting.</p>
+      <div id="micList" class="mic-list" role="listbox" aria-label="Choose recording microphone"></div>
+      <button type="button" class="btn btn-ghost sheet-cta" data-close>Done</button>
+    </section>
+
+    <section id="proSheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="proTitle" hidden>
+      <div class="pro-head"><em class="pro-tag">PRO</em><span id="proReason"></span></div>
+      <h2 id="proTitle">Recorder Pro</h2>
+      <p class="sheet-sub">One payment, yours for good. <span id="proKeepsRunning" hidden>Your recording keeps running.</span></p>
+      <ul class="sheet-list ticks">
+        <li>Unlimited recording length</li>
+        <li>Video as WEBM or MP4</li>
+        <li>Pause, mute and switch the mic mid-call</li>
+        <li>MP3 192 kbps, WAV and separate tracks</li>
+        <li>Custom file names and a keyboard shortcut</li>
+      </ul>
+      <button type="button" id="proGet" class="btn btn-brand sheet-cta">Get Pro · <span id="proPrice">$4.99</span></button>
+      <button type="button" class="btn btn-ghost sheet-cta" data-close>Not now</button>
     </section>
   </main>
   <script src="lib/config.js"></script>
   <script src="lib/license.js"></script>
   <script src="lib/subscription.js"></script>
   <script src="lib/notice.js"></script>
+  <script src="lib/format.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

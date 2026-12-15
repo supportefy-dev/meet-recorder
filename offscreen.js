@@ -243,7 +243,7 @@ async function cleanup() {
     outputAnalyser: null, finalMix: null, chunks: [], timer: null, mode: null, startedAt: null,
     includeMic: false, micMuted: true, settings: null, title: '', videoExtension: 'webm',
     videoFallbackNote: '', mainWriter: null, meetOnlyWriter: null, micOnlyWriter: null,
-    recordingId: null, meetAIWriter: null, micAIWriter: null, paused: false, pausedSince: null, pausedAccumMs: 0, licensed: false, finalMessageOverride: null,
+    recordingId: null, meetAIWriter: null, micAIWriter: null, paused: false, pausedSince: null, pausedAccumMs: 0, licensed: false, finalMessageOverride: null, stoppedAt: null,
   });
 }
 
@@ -393,6 +393,7 @@ async function startRecording({ streamId, mode, title }) {
 async function stopRecording(finalMessage) {
   if (!state.recorder || state.recorder.state === 'inactive') return;
   clearInterval(state.timer);
+  state.stoppedAt = Date.now();
   state.finalMessageOverride = finalMessage || null;
   const finishing = state.mode === 'video' ? 'Saving video...' : state.settings?.audioQuality === 'wav' ? 'Finishing WAV...' : 'Finishing MP3...';
   await sendState({ phase: 'saving', message: finishing });
@@ -567,20 +568,34 @@ async function saveRecording() {
     }
 
     const totalBytes = files.reduce((sum, file) => sum + file.blob.size, 0);
+    const downloadIds = [];
     for (const file of files) {
       const url = URL.createObjectURL(file.blob);
       const result = await chrome.runtime.sendMessage({ type: 'DOWNLOAD_RECORDING', url, filename: file.filename });
       if (!result?.ok) throw new Error(result?.error || 'Chrome could not download the recording.');
+      downloadIds.push(result.downloadId);
       setTimeout(() => URL.revokeObjectURL(url), 60000);
     }
+    const stoppedAt = state.stoppedAt || Date.now();
+    const pausedTailMs = state.paused && state.pausedSince ? stoppedAt - state.pausedSince : 0;
+    const lastSave = {
+      filename: files[0].filename,
+      bytes: totalBytes,
+      fileCount: files.length,
+      durationMs: Math.max(0, stoppedAt - state.startedAt - state.pausedAccumMs - pausedTailMs),
+      downloadId: downloadIds[0] ?? null,
+      mode,
+      micUsed: Boolean(state.includeMic),
+      savedAt: Date.now(),
+    };
 
     await aiCopySaved;
 
     const extraCount = files.length - 1;
     const savedMessage = state.finalMessageOverride
-      || `Saved ${(totalBytes / 1048576).toFixed(1)} MB${extraCount ? ` across ${files.length} files` : ''}`;
+      || `Saved ${MeetRecorderFormat.bytes(totalBytes)}${extraCount ? ` across ${files.length} files` : ''}`;
     await cleanup();
-    await sendState({ recording: false, phase: 'saved', message: savedMessage, meetLevel: 0, micLevel: 0, outputLevel: 0, paused: false });
+    await sendState({ recording: false, phase: 'saved', message: savedMessage, lastSave, meetLevel: 0, micLevel: 0, outputLevel: 0, paused: false });
   } catch (error) {
     await cleanup();
     await sendState({ recording: false, phase: 'error', message: error.message });

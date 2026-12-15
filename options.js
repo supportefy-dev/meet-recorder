@@ -103,11 +103,12 @@ function updatePreview() {
 
 function scheduleSave() {
   clearTimeout(saveTimer);
-  saveStatus.textContent = 'Saving...';
   saveTimer = setTimeout(async () => {
     await settingsLib.save(currentFormValues());
     saveStatus.textContent = 'Saved';
-    setTimeout(() => { if (saveStatus.textContent === 'Saved') saveStatus.textContent = ''; }, 1500);
+    saveStatus.classList.add('on');
+    clearTimeout(scheduleSave.hide);
+    scheduleSave.hide = setTimeout(() => saveStatus.classList.remove('on'), 1600);
   }, 300);
 }
 
@@ -126,6 +127,7 @@ function renderLicenseState(status) {
   licensedNow = subscription.pro(status, subscriptionStatus, Date.now());
   proLoading.hidden = true;
   proUnlicensed.hidden = Boolean(status.pro);
+  document.body.classList.toggle('free', !licensedNow);
   proLicensed.hidden = !status.pro;
   if (status.pro) licensedEmail.textContent = status.email || 'you';
   applyLicenseGate();
